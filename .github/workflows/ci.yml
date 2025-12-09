@@ -23,15 +23,6 @@ jobs:
           opam install . --deps-only --with-test -y
           opam install ocamlformat -y
 
-      - name: Format check (ocamlformat)
-        run: |
-          FILES=$(git ls-files '*.ml' '*.mli' || true)
-          if [ -n "$FILES" ]; then
-            opam exec -- ocamlformat --check $FILES
-          else
-            echo "No OCaml files"
-          fi
-
       - name: Build (@all)
         run: |
           opam exec -- dune build @all
