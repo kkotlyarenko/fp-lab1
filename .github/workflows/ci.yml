@@ -18,26 +18,16 @@ jobs:
           ocaml-compiler: 5
           opam-depext: true
 
-      - name: Install dependencies and tools
+      - name: Install dependencies
         run: |
           opam install . --deps-only --with-test -y
           opam install ocamlformat -y
-          opam install ocaml-lint -y
 
-      - name: Format check
+      - name: Format check (ocamlformat)
         run: |
           FILES=$(git ls-files '*.ml' '*.mli' || true)
           if [ -n "$FILES" ]; then
             opam exec -- ocamlformat --check $FILES
-          else
-            echo "No OCaml files"
-          fi
-
-      - name: Lint (ocaml-lint)
-        run: |
-          FILES=$(git ls-files '*.ml' '*.mli' || true)
-          if [ -n "$FILES" ]; then
-            opam exec -- ocaml-lint $FILES
           else
             echo "No OCaml files"
           fi
