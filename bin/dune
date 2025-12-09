@@ -1,0 +1,4 @@
+(executable
+ (public_name fp-lab1)
+ (name main)
+ (libraries fp_lab1_lib))

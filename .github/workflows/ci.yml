@@ -1,0 +1,41 @@
+name: OCaml CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up OCaml
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 4.14.1
+          opam-depext: true
+
+      - name: Install dependencies
+        run: |
+          opam install . --deps-only --with-test -y
+          opam install ocamlformat -y
+
+      - name: Format check
+        run: |
+          FILES=$(git ls-files '*.ml' '*.mli' || true)
+          if [ -n "$FILES" ]; then
+            opam exec -- ocamlformat --check $FILES
+          else
+            echo "No OCaml files"
+          fi
+
+      - name: Lint (build @all)
+        run: |
+          opam exec -- dune build @all
+
+      - name: Test
+        run: |
+          opam exec -- dune runtest --no-buffer

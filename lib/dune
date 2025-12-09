@@ -1,0 +1,3 @@
+(library
+ (name fp_lab1_lib)
+ (modules data_euler8 data_names util euler8 euler22))
