@@ -11,4 +11,6 @@
 
 (package
  (name fp-lab1)
- (depends ocaml))
+ (depends
+	ocaml
+	(alcotest :with-test)))

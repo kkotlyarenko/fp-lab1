@@ -1,10 +1,11 @@
 let name_value (name : string) : int =
-  let total = ref 0 in
-  for i = 0 to String.length name - 1 do
-    let c = Char.uppercase_ascii name.[i] in
-    if c >= 'A' && c <= 'Z' then total := !total + (Char.code c - Char.code 'A' + 1)
-  done;
-  !total
+  name
+  |> String.to_seq
+  |> Seq.map Char.uppercase_ascii
+  |> Seq.filter (fun c -> c >= 'A' && c <= 'Z')
+  |> Seq.fold_left
+       (fun acc c -> acc + (Char.code c - Char.code 'A' + 1))
+       0
 
 let sorted names = List.sort String.compare names
 
@@ -47,10 +48,10 @@ let total_score_loops (names : string list) : int =
 
 (* 5) Seq (lazy) *)
 let total_score_seq (names : string list) : int =
-  let module S = Seq in
-  let arr = Array.of_list (sorted names) in
-  let n = Array.length arr in
-  S.ints 0
-  |> S.take n
-  |> S.map (fun i -> (i + 1) * name_value arr.(i))
-  |> S.fold_left ( + ) 0
+  names
+  |> sorted
+  |> List.to_seq
+  |> Seq.fold_left
+       (fun (idx, acc) name -> (idx + 1, acc + (idx * name_value name)))
+       (1, 0)
+  |> snd

@@ -1,3 +1,12 @@
 (library
  (name fp_lab1_lib)
- (modules data_euler8 data_names util euler8 euler22))
+ (modules data_euler8 data_names data_names_embedded util euler8 euler22))
+
+; Embed names.txt at build time (generated module)
+(rule
+ (targets data_names_embedded.ml)
+ (deps ../names.txt)
+ (action
+	(write-file
+	 data_names_embedded.ml
+	 "let raw_names = {|%{read:../names.txt}|}\n\nlet names : string list =\n  raw_names\n  |> String.split_on_char ','\n  |> List.filter_map (fun token ->\n       let token = String.trim token in\n       match token with\n       | \"\" -> None\n       | _ ->\n           let len = String.length token in\n           if len >= 2 && token.[0] = '\\\"' && token.[len - 1] = '\\\"'\n           then Some (String.sub token 1 (len - 2))\n           else Some token)\n")))

@@ -2,21 +2,16 @@ open Util
 
 (* 1) Non-tail recursion *)
 let max_product_rec (k:int) (digits:int list) : int =
-  let rec prod_rec lst m =
-    match lst, m with
-    | _, 0 -> 1
-    | h::t, m -> h * prod_rec t (m-1)
-    | [], _ -> 1
+  let rec go xs =
+    let win = take k xs in
+    if List.length win < k then 0
+    else
+      let current = prod_list win in
+      match xs with
+      | [] -> current
+      | _ :: t -> max current (go t)
   in
-  let rec go xs best =
-    match xs with
-    | [] -> best
-    | _ ->
-        let win = prod_rec xs k in
-        let best' = if List.length xs >= k then max best win else best in
-        go (List.tl xs) best'
-  in
-  go digits 0
+  if k <= 0 then 0 else go digits
 
 (* 2) Tail recursion with sliding window, reset on zero *)
 let max_product_tail (k:int) (digits:int array) : int =
@@ -47,6 +42,7 @@ let max_product_tail (k:int) (digits:int array) : int =
 let max_product_modular (k:int) (digits:int list) : int =
   digits
   |> windows k
+  |> List.filter (fun win -> not (List.exists ((=) 0) win))
   |> List.map prod_list
   |> List.fold_left max 0
 
@@ -65,15 +61,10 @@ let max_product_loops (k:int) (digits:int array) : int =
 
 (* 5) Seq variant (lazy) *)
 let max_product_seq (k:int) (digits:int list) : int =
-  let module S = Seq in
-  let arr = Array.of_list digits in
-  let n = Array.length arr in
-  S.ints 0
-  |> S.take (n - k + 1)
-  |> S.map (fun i ->
-         let p = ref 1 and z = ref false in
-         for j = 0 to k - 1 do
-           if arr.(i+j) = 0 then z := true else p := !p * arr.(i+j)
-         done;
-         if !z then 0 else !p)
-  |> S.fold_left max 0
+  if k <= 0 then 0
+  else
+    digits
+    |> windows_seq k
+    |> Seq.filter (fun win -> not (List.exists ((=) 0) win))
+    |> Seq.map prod_list
+    |> Seq.fold_left max 0

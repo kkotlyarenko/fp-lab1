@@ -10,33 +10,51 @@ let digits_of_string (s : string) : int list =
   in
   loop [] 0
 
+(* Take first k elements of a list *)
+let rec take (k : int) : 'a list -> 'a list =
+  if k <= 0 then fun _ -> []
+  else
+    function
+    | [] -> []
+    | h :: t -> h :: take (k - 1) t
+
+(* Take exactly k elements; returns None if list is too short *)
+let rec take_exact (k : int) (xs : 'a list) : 'a list option =
+  if k = 0 then Some []
+  else
+    match xs with
+    | [] -> None
+    | h :: t ->
+        take_exact (k - 1) t
+        |> Option.map (fun pref -> h :: pref)
+
 (* Product of list elements *)
 let prod_list (xs : int list) : int =
   List.fold_left ( * ) 1 xs
 
 (* Fixed-length windows over a list *)
 let windows (k : int) (xs : 'a list) : 'a list list =
-  let rec take k xs =
-    if k = 0 then [] else
-    match xs with
-    | [] -> []
-    | h::t -> h :: take (k-1) t
-  in
-  let rec drop k xs =
-    if k = 0 then xs else
-    match xs with
-    | [] -> []
-    | _::t -> drop (k-1) t
-  in
   let rec go acc ys =
-    match ys with
-    | [] -> List.rev acc
-    | _ ->
-        let win = take k ys in
-        if List.length win < k then List.rev acc
-        else go (win :: acc) (drop 1 ys)
+    match take_exact k ys with
+    | None -> List.rev acc
+    | Some win ->
+        (match ys with
+         | [] -> List.rev acc
+         | _ :: t -> go (win :: acc) t)
   in
-  go [] xs
+  if k <= 0 then [] else go [] xs
+
+(* Lazy windows over a list *)
+let windows_seq (k : int) (xs : 'a list) : 'a list Seq.t =
+  let rec next ys () =
+    match take_exact k ys with
+    | None -> Seq.Nil
+    | Some win ->
+        (match ys with
+         | [] -> Seq.Nil
+         | _ :: t -> Seq.Cons (win, next t))
+  in
+  if k <= 0 then Seq.empty else next xs
 
 (* Array windows version (useful for loops) *)
 let windows_array (k:int) (a:int array) : int list list =
@@ -45,10 +63,10 @@ let windows_array (k:int) (a:int array) : int list list =
     if i + k > n then List.rev acc
     else
       let win =
-        let rec take j acc' =
+        let rec take' j acc' =
           if j = k then List.rev acc'
-          else take (j+1) (a.(i+j) :: acc')
-        in take 0 []
+          else take' (j+1) (a.(i+j) :: acc')
+        in take' 0 []
       in
       build (i+1) (win :: acc)
   in build 0 []

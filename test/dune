@@ -1,7 +1,7 @@
 (test
  (name test_euler8)
- (libraries fp_lab1_lib))
+ (libraries fp_lab1_lib alcotest))
 
 (test
  (name test_euler22)
- (libraries fp_lab1_lib))
+ (libraries fp_lab1_lib alcotest))
